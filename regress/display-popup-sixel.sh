@@ -20,7 +20,7 @@ cat >$CMD <<EOF
 TERM=screen $TMUX new-session "cat $SIXEL; sleep 1"
 EOF
 chmod +x $CMD
-script -q -c $CMD $OUT >/dev/null 2>&1
+script -q -c "$CMD" "$OUT" >/dev/null 2>&1
 
 # If SIXEL is not available in this tmux build, skip.
 if ! grep -aq "SIXEL IMAGE" $OUT; then
@@ -31,14 +31,14 @@ cat >$CMD <<EOF
 #!/bin/sh
 TERM=screen $TMUX new-session "tmux display-popup -E 'cat $SIXEL'; sleep 1"
 EOF
-script -q -c $CMD $OUT >/dev/null 2>&1 || exit 1
+script -q -c "$CMD" "$OUT" >/dev/null 2>&1 || exit 1
 grep -aq "SIXEL IMAGE" $OUT || exit 1
 
 cat >$CMD <<EOF
 #!/bin/sh
 TERM=screen $TMUX new-session "tmux display-popup -B -E 'cat $SIXEL'; sleep 1"
 EOF
-script -q -c $CMD $OUT >/dev/null 2>&1 || exit 1
+script -q -c "$CMD" "$OUT" >/dev/null 2>&1 || exit 1
 grep -aq "SIXEL IMAGE" $OUT || exit 1
 
 $TMUX kill-server 2>/dev/null
