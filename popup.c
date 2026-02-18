@@ -312,6 +312,42 @@ popup_draw_cb(struct client *c, void *data, struct screen_redraw_ctx *rctx)
 		    palette);
 	}
 	screen_free(&s);
+
+#ifdef ENABLE_SIXEL
+	{
+		struct image	*im;
+		struct tty_ctx	 ttyctx;
+
+		TAILQ_FOREACH(im, &pd->s.images, entry) {
+			memset(&ttyctx, 0, sizeof ttyctx);
+
+			ttyctx.ocx = im->px;
+			ttyctx.ocy = im->py;
+
+			ttyctx.orlower = pd->s.rlower;
+			ttyctx.orupper = pd->s.rupper;
+
+			if (pd->border_lines == BOX_LINES_NONE) {
+				ttyctx.xoff = ttyctx.rxoff = pd->px;
+				ttyctx.yoff = ttyctx.ryoff = pd->py;
+			} else {
+				ttyctx.xoff = ttyctx.rxoff = pd->px + 1;
+				ttyctx.yoff = ttyctx.ryoff = pd->py + 1;
+			}
+
+			ttyctx.bigger = 0;
+			ttyctx.wox = 0;
+			ttyctx.woy = 0;
+			ttyctx.wsx = tty->sx;
+			ttyctx.wsy = tty->sy;
+
+			ttyctx.ptr = im;
+
+			tty_cmd_sixelimage(tty, &ttyctx);
+		}
+	}
+#endif
+
 	if (pd->md != NULL) {
 		c->overlay_check = NULL;
 		c->overlay_data = NULL;
